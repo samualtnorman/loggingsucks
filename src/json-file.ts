@@ -1,7 +1,7 @@
 import type { JsonValue } from "@samual/types"
 import { toJsodd } from "jsodd"
 import { makeUlid } from "tiny-ulid"
-import { CaptureLogsFn, ContextlessLogFn, LoggingSucks, type LogFields } from "./default"
+import { LoggingSucks, type CaptureLogsFn, type ContextlessLogFn, type LogFields } from "./default"
 
 type LogItem = {
 	name: string
