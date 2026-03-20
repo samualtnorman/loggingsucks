@@ -23,7 +23,7 @@ Inspired by https://loggingsucks.com/.
 
 ## Example
 ```js
-import { log, captureLogs, logItems } from "<%= PackageName %>/json-file"
+import { log, captureLogs, logItems } from "<%= PackageName %>/json"
 import { writeFileSync } from "fs"
 
 // Capture the time and any other important information given to the program

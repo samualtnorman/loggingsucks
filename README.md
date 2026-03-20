@@ -5,7 +5,7 @@ Inspired by https://loggingsucks.com/.
 
 ## Example
 ```js
-import { log, captureLogs, logItems } from "loggingsucks/json-file"
+import { log, captureLogs, logItems } from "loggingsucks/json"
 import { writeFileSync } from "fs"
 
 // Capture the time and any other important information given to the program
