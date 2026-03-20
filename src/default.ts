@@ -20,7 +20,7 @@ export type CaptureLogsFn<TFieldValue, TCustom> = <TReturn>(
 
 export type LoggingSucks<TFieldValue, TCustom> = { captureLogs: CaptureLogsFn<TFieldValue, TCustom>, log: ContextlessLogFn<TFieldValue> }
 
-export const loggingSucks = <TFieldValue, TCustom>(
+export const LoggingSucks = <TFieldValue, TCustom>(
 	{ onContext, onFields, onReturn, onThrow }: MakeLoggerOptions<TFieldValue, TCustom>
 ): LoggingSucks<TFieldValue, TCustom> => {
 	const log: ContextlessLogFn<TFieldValue> = (name, fields) => {

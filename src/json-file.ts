@@ -1,7 +1,7 @@
 import type { JsonValue } from "@samual/types"
 import { toJsodd } from "jsodd"
 import { makeUlid } from "tiny-ulid"
-import { CaptureLogsFn, ContextlessLogFn, loggingSucks, type LogFields } from "./default"
+import { CaptureLogsFn, ContextlessLogFn, LoggingSucks, type LogFields } from "./default"
 
 type LogItem = {
 	name: string
@@ -34,7 +34,7 @@ const deepMerge = (original: unknown, toMerge: unknown): unknown => {
 	return original
 }
 
-const loggingSucksObject = loggingSucks<JsonValue, LogItem>({
+const loggingSucksObject = LoggingSucks<JsonValue, LogItem>({
 	onContext(context) {
 		const date = new Date().toISOString()
 
