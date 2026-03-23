@@ -41,9 +41,16 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 			}
 
 			let value
+			let captureLogs: CaptureLogsFn<TFieldValue, TCustom> | undefined
 
 			try {
-				value = callback({ log, logContext: context, captureLogs: makeCaptureLogs(context) })
+				value = callback({
+					log,
+					logContext: context,
+					get captureLogs() {
+						return captureLogs ||= makeCaptureLogs(context)
+					}
+				})
 			} catch (error) {
 				onThrow(context, error)
 				throw error
