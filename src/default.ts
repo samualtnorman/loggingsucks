@@ -23,8 +23,10 @@ export type LoggingSucks<TFieldValue, TCustom> = { captureLogs: CaptureLogsFn<TF
 export const LoggingSucks = <TFieldValue, TCustom>(
 	{ onContext, onFields, onReturn, onThrow }: MakeLoggerOptions<TFieldValue, TCustom>
 ): LoggingSucks<TFieldValue, TCustom> => {
+	let currentContext: LogContext<TCustom> | undefined
+
 	const log: ContextlessLogFn<TFieldValue> = (name, fields) => {
-		const context: LogContext<TCustom> = { name, parent: undefined, custom: undefined }
+		const context: LogContext<TCustom> = { name, parent: currentContext, custom: undefined }
 
 		onContext(context)
 		onFields(context, fields)
@@ -32,7 +34,7 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 
 	const makeCaptureLogs = (parentContext: LogContext<TCustom> | undefined): CaptureLogsFn<TFieldValue, TCustom> => {
 		const captureLogs: CaptureLogsFn<TFieldValue, TCustom> = (name, callback) => {
-			const context: LogContext<TCustom> = { name, parent: parentContext, custom: undefined }
+			const context: LogContext<TCustom> = { name, parent: parentContext || currentContext, custom: undefined }
 
 			onContext(context)
 
@@ -42,6 +44,9 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 
 			let value
 			let captureLogs: CaptureLogsFn<TFieldValue, TCustom> | undefined
+			const previousContext = currentContext
+
+			currentContext = context
 
 			try {
 				value = callback({
@@ -54,6 +59,8 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 			} catch (error) {
 				onThrow(context, error)
 				throw error
+			} finally {
+				currentContext = previousContext
 			}
 
 			onReturn(context, value)
