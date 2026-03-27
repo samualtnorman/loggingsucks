@@ -13,12 +13,12 @@ export type LogFn<TFieldValue> = (fields: LogFields<TFieldValue>) => void
 
 export type ContextlessLogFn<TFieldValue> = (name: string, fields: LogFields<TFieldValue>) => void
 
-export type CaptureLogsFn<TFieldValue, TCustom> = <TReturn>(
+export type ScopeLogsFn<TFieldValue, TCustom> = <TReturn>(
 	name: string,
-	callback: (_: { log: LogFn<TFieldValue>, logContext: LogContext<TCustom>, captureLogs: CaptureLogsFn<TFieldValue, TCustom> }) => TReturn
+	callback: (_: { log: LogFn<TFieldValue>, logContext: LogContext<TCustom>, scopeLogs: ScopeLogsFn<TFieldValue, TCustom> }) => TReturn
 ) => TReturn
 
-export type LoggingSucks<TFieldValue, TCustom> = { captureLogs: CaptureLogsFn<TFieldValue, TCustom>, log: ContextlessLogFn<TFieldValue> }
+export type LoggingSucks<TFieldValue, TCustom> = { scopeLogs: ScopeLogsFn<TFieldValue, TCustom>, log: ContextlessLogFn<TFieldValue> }
 
 export const LoggingSucks = <TFieldValue, TCustom>(
 	{ onContext, onFields, onReturn, onThrow }: MakeLoggerOptions<TFieldValue, TCustom>
@@ -32,8 +32,8 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 		onFields(context, fields)
 	}
 
-	const makeCaptureLogs = (parentContext: LogContext<TCustom> | undefined): CaptureLogsFn<TFieldValue, TCustom> => {
-		const captureLogs: CaptureLogsFn<TFieldValue, TCustom> = (name, callback) => {
+	const ScopeLogsFn = (parentContext: LogContext<TCustom> | undefined): ScopeLogsFn<TFieldValue, TCustom> => {
+		const scopeLogs: ScopeLogsFn<TFieldValue, TCustom> = (name, callback) => {
 			const context: LogContext<TCustom> = { name, parent: parentContext || currentContext, custom: undefined }
 
 			onContext(context)
@@ -43,7 +43,7 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 			}
 
 			let value
-			let captureLogs: CaptureLogsFn<TFieldValue, TCustom> | undefined
+			let scopeLogs: ScopeLogsFn<TFieldValue, TCustom> | undefined
 			const previousContext = currentContext
 
 			currentContext = context
@@ -52,8 +52,8 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 				value = callback({
 					log,
 					logContext: context,
-					get captureLogs() {
-						return captureLogs ||= makeCaptureLogs(context)
+					get scopeLogs() {
+						return scopeLogs ||= ScopeLogsFn(context)
 					}
 				})
 			} catch (error) {
@@ -68,8 +68,8 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 			return value
 		}
 
-		return captureLogs
+		return scopeLogs
 	}
 	
-	return { captureLogs: makeCaptureLogs(undefined), log }
+	return { scopeLogs: ScopeLogsFn(undefined), log }
 }

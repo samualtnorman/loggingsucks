@@ -1,7 +1,7 @@
 import type { JsonValue } from "@samual/types"
 import { toJsodd } from "jsodd"
 import { makeUlid } from "tiny-ulid"
-import { LoggingSucks, type CaptureLogsFn, type ContextlessLogFn, type LogFields } from "./default"
+import { LoggingSucks, type ScopeLogsFn, type ContextlessLogFn, type LogFields } from "./default"
 
 type LogItem = {
 	name: string
@@ -66,5 +66,5 @@ const loggingSucksObject = LoggingSucks<JsonValue, LogItem>({
 	}
 })
 
-export const captureLogs: CaptureLogsFn<JsonValue, LogItem> = loggingSucksObject.captureLogs
+export const scopeLogs: ScopeLogsFn<JsonValue, LogItem> = loggingSucksObject.scopeLogs
 export const log: ContextlessLogFn<JsonValue> = loggingSucksObject.log
