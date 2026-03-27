@@ -15,7 +15,12 @@ export type ContextlessLogFn<TFieldValue> = (name: string, fields: LogFields<TFi
 
 export type ScopeLogsFn<TFieldValue, TCustom> = <TReturn>(
 	name: string,
-	callback: (_: { log: LogFn<TFieldValue>, logContext: LogContext<TCustom>, scopeLogs: ScopeLogsFn<TFieldValue, TCustom> }) => TReturn
+	callback: (_: {
+		log: LogFn<TFieldValue>,
+		logContext: LogContext<TCustom>,
+		scopeLogs: ScopeLogsFn<TFieldValue, TCustom>,
+		provideLogScope: <T>(fn: () => T) => T
+	}) => TReturn
 ) => TReturn
 
 export type LoggingSucks<TFieldValue, TCustom> = { scopeLogs: ScopeLogsFn<TFieldValue, TCustom>, log: ContextlessLogFn<TFieldValue> }
@@ -54,6 +59,17 @@ export const LoggingSucks = <TFieldValue, TCustom>(
 					logContext: context,
 					get scopeLogs() {
 						return scopeLogs ||= ScopeLogsFn(context)
+					},
+					provideLogScope(fn) {
+						const previousContext = currentContext
+
+						currentContext = context
+
+						try {
+							return fn()
+						} finally {
+							currentContext = previousContext
+						}
 					}
 				})
 			} catch (error) {
